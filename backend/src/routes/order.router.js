@@ -5,6 +5,7 @@ import {
   getOrders,
   getOrderById,
   updateOrderStatus,
+  cancelOrder,
 } from "../controllers/order.controller.js";
 
 const orderRouter = Router();
@@ -20,5 +21,8 @@ orderRouter.get("/", verifyToken, isAdmin, getOrders);
 
 //update order status by admin
 orderRouter.put("/:id/status", verifyToken, isAdmin, updateOrderStatus);
+
+//cancle order
+orderRouter.put("/:id/cancle", verifyToken, cancelOrder);
 
 export default orderRouter;

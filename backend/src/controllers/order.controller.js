@@ -377,3 +377,6 @@ export async function updateOrderStatus(req, res) {
     });
   }
 }
+
+// cancle Order controller
+export async function cancelOrder(req, res) {}
