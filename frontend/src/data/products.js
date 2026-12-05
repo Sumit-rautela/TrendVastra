@@ -1,4 +1,6 @@
-export const products = [
+const demoSizeOptions = Object.freeze(["XS", "S", "M", "L", "XL"]);
+
+const catalogueProducts = [
   {
     id: 'linen-set',
     name: 'Sage Linen Co-ord Set',
@@ -644,3 +646,14 @@ export const products = [
     image: 'https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=700&q=80'
   },
 ];
+
+// Keep the authored catalogue fields available for UI that must distinguish
+// product data from presentation-only defaults added to the display objects.
+export const catalogueProductSource = catalogueProducts;
+
+// The current local catalogue has no inventory/variant service. These are demo
+// size choices only; they do not indicate stock availability.
+export const products = catalogueProducts.map((product) => ({
+  ...product,
+  sizes: product.sizes || [...demoSizeOptions],
+}));

@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-function Field({ label, type = "text", value, onChange, autoComplete }) {
+function Field({ label, type = "text", value, onChange, autoComplete, minLength }) {
   return (
     <label className="auth-field">
       <span>{label}</span>
@@ -12,15 +12,17 @@ function Field({ label, type = "text", value, onChange, autoComplete }) {
         onChange={(event) => onChange(event.target.value)}
         autoComplete={autoComplete}
         required
+        minLength={minLength}
       />
     </label>
   );
 }
 
 export default function AuthPage({ initialMode }) {
+  const location = useLocation();
   const [mode, setMode] = useState(initialMode);
   const [form, setForm] = useState({ name: "", email: "", password: "" });
-  const [error, setError] = useState("");
+  const [error, setError] = useState(location.state?.sessionError || "");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { authenticate } = useAuth();
@@ -37,10 +39,11 @@ export default function AuthPage({ initialMode }) {
     setError("");
     try {
       await authenticate(mode, form);
-      navigate("/");
+      const destination = location.state?.from;
+      navigate(destination ? `${destination.pathname}${destination.search || ""}` : "/", { replace: true });
     } catch (err) {
       setError(
-        err.message.includes("Failed to fetch")
+        err.message?.includes("Failed to fetch")
           ? "Backend is not connected yet — the UI is ready for /api/auth."
           : err.message,
       );
@@ -56,9 +59,9 @@ export default function AuthPage({ initialMode }) {
         <div className="auth-shape auth-shape-secondary" aria-hidden="true" />
         <section className="auth-form" aria-labelledby="auth-title">
           <div className="auth-form-content" key={mode}>
-            <a className="auth-brand" href="/">
+            <Link className="auth-brand" to="/">
               Trend<span>Vastra</span>
-            </a>
+            </Link>
             <p className="auth-kicker">
               {isRegistering ? "JOIN THE EDIT" : "MEMBER ACCESS"}
             </p>
@@ -70,7 +73,7 @@ export default function AuthPage({ initialMode }) {
                 ? "Create your account and receive a more personal way to discover fashion."
                 : "Sign in to continue building a wardrobe that feels like you."}
             </p>
-            <form onSubmit={submit} noValidate>
+            <form onSubmit={submit}>
               {isRegistering && (
                 <Field
                   label="Full name"
@@ -94,6 +97,7 @@ export default function AuthPage({ initialMode }) {
                 autoComplete={
                   isRegistering ? "new-password" : "current-password"
                 }
+                minLength={8}
               />
               {error && (
                 <p className="form-error" role="alert">
