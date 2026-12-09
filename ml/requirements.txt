@@ -14,3 +14,6 @@ scikit-learn>=1.4,<2.0
 matplotlib>=3.8,<4.0
 tqdm>=4.66,<5.0
 python-multipart>=0.0.9,<1.0
+open-clip-torch>=2.24,<4.0
+faiss-cpu>=1.8,<2.0
+transformers>=5.0,<6.0

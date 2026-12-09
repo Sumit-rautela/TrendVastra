@@ -4,12 +4,14 @@ export const mlApi = {
   visualSearch: file => {
     const formData = new FormData();
     formData.append("image", file);
-    return api("/api/ml/visual-search", { method: "POST", body: formData });
+    return api("/api/ml/visual-search", { method: "POST", body: formData, timeoutMs: 65000 });
   },
-  stylist: prompt => api("/api/ml/stylist", {
+  stylist: (message, conversationId = null) => api("/api/ml/stylist", {
     method: "POST",
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({ message, conversationId }),
+    timeoutMs: 130000,
   }),
+  stylistHistory: conversationId => api(`/api/ml/stylist/${encodeURIComponent(conversationId)}`),
   classify: file => {
     const formData = new FormData();
     formData.append("image", file);

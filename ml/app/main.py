@@ -9,7 +9,11 @@ from app.config import Settings
 from app.dependencies import get_settings
 from app.schemas.health import ServiceInfoResponse
 from app.api.classification import router as classification_router
+from app.api.visual_search import router as visual_search_router
+from app.api.stylist import router as stylist_router
 from app.services.classification import ClassificationService
+from app.services.visual_search import VisualSearchService
+from app.services.stylist import LocalStylistProvider
 
 settings = get_settings()
 
@@ -30,6 +34,11 @@ async def lifespan(app: FastAPI):
     loaded = classifier.load()
     app.state.classification_service = classifier
     app.state.settings = settings
+    app.state.visual_search_service = VisualSearchService(settings.visual_search_index_dir)
+    app.state.stylist_provider = (
+        LocalStylistProvider(settings.stylist_model, settings.stylist_model_revision)
+        if settings.stylist_provider == "local" else None
+    )
     if not loaded:
         logger.warning(
             "%s; inference is disabled",
@@ -52,6 +61,8 @@ app = FastAPI(
 )
 app.include_router(health_router)
 app.include_router(classification_router)
+app.include_router(visual_search_router)
+app.include_router(stylist_router)
 
 
 @app.get("/", response_model=ServiceInfoResponse)

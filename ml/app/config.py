@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     classification_max_image_pixels: int = Field(default=25_000_000, gt=0)
     classification_max_image_dimension: int = Field(default=10_000, gt=0)
     classification_mapping: str = "./artifacts/classification/label_maps/trendvastra_mapping.json"
+    visual_search_index_dir: str = "./artifacts/visual-search"
+    stylist_provider: Literal["local"] | None = None
+    stylist_model: str = "Qwen/Qwen2.5-1.5B-Instruct"
+    stylist_model_revision: str = "989aa7980e4cf806f80c7fef2b1adb7bc71aa306"
 
     @field_validator("classification_experiment", mode="before")
     @classmethod

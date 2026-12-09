@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 import torch
 
-from app.main import app
+from app.main import app, settings as app_settings
 from app.services.category_scope import build_category_training_scope
 
 
@@ -90,6 +90,10 @@ def test_configured_mapping_tags_and_warnings_are_returned(monkeypatch) -> None:
     class FixedModel:
         def __call__(self, _image):
             return torch.tensor([[5.0]]), torch.tensor([[5.0, -5.0]])
+
+    # Keep this test independent of a developer's local CLASSIFICATION_EXPERIMENT setting.
+    monkeypatch.setattr(app_settings, "classification_experiment", None)
+    monkeypatch.setattr(app_settings, "classification_checkpoint", None)
 
     with TestClient(app) as client:
         classifier = client.app.state.classification_service

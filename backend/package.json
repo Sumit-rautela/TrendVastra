@@ -5,7 +5,13 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "dev": "npx nodemon src/index.js"
+    "dev": "npx nodemon src/index.js",
+    "migrate:catalogue": "node scripts/migrate.js",
+    "seed:catalogue": "node scripts/seedCatalogue.js",
+    "select:deepfashion-catalogue": "node scripts/selectDeepFashionCatalogue.js",
+    "apply:catalogue-presentation": "node scripts/applyCataloguePresentation.js",
+    "export:visual-search": "node scripts/exportVisualSearchCatalogue.js",
+    "migrate:stylist": "node scripts/migrateStylist.js"
   },
   "keywords": [
     "javascript",

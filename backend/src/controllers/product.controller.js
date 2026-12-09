@@ -5,12 +5,20 @@ import { db } from "../db/connectToDB.js";
 //get all products
 export async function getProducts(req, res) {
   try {
-    // get all products with their category name
-    const [products] = await db.execute(
-      `SELECT p.*, c.name AS category_name
-             FROM products p
-             JOIN categories c ON c.id = p.category_id`
-    );
+    const { department, category, search, style, sort = "featured", page = "1", limit = "48" } = req.query;
+    const validDepartments = ["men", "women", "unisex"];
+    const validSorts = { "price-asc": "p.price ASC", "price-desc": "p.price DESC", newest: "p.created_at DESC", featured: "p.id DESC" };
+    if (department && !validDepartments.includes(department)) return res.status(400).json({ message: "Invalid department" });
+    const pageNumber = Math.max(1, Number.parseInt(page, 10) || 1);
+    const pageSize = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 48));
+    const where = []; const params = [];
+    if (department) { where.push("p.gender = ?"); params.push(department); }
+    if (category) { where.push("c.name = ?"); params.push(category); }
+    if (style) { where.push("p.style = ?"); params.push(style); }
+    if (search) { where.push("(p.name LIKE ? OR p.description LIKE ? OR p.color LIKE ? OR p.style LIKE ? OR c.name LIKE ?)"); const needle = `%${search.trim()}%`; params.push(needle, needle, needle, needle, needle); }
+    const condition = where.length ? `WHERE ${where.join(" AND ")}` : "";
+    const [countRows] = await db.execute(`SELECT COUNT(*) AS total FROM products p JOIN categories c ON c.id = p.category_id ${condition}`, params);
+    const [products] = await db.execute(`SELECT p.*, c.name AS category_name FROM products p JOIN categories c ON c.id = p.category_id ${condition} ORDER BY ${validSorts[sort] || validSorts.featured} LIMIT ? OFFSET ?`, [...params, pageSize, (pageNumber - 1) * pageSize]);
 
     // get all images
     const [images] = await db.execute(
@@ -23,7 +31,7 @@ export async function getProducts(req, res) {
       images: images.filter((img) => img.product_id === product.id),
     }));
 
-    return res.status(200).json({ products: result });
+    return res.status(200).json({ products: result, pagination: { page: pageNumber, limit: pageSize, total: countRows[0].total } });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

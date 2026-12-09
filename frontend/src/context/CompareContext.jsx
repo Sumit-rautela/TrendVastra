@@ -1,10 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { products } from "../data/products";
 import { addCompareId, clearCompareIds, COMPARE_LIMIT, removeCompareId, sanitizeCompareIds } from "./compareState";
 
 const CompareContext = createContext(null);
 const STORAGE_KEY = "tv-compare";
-const productIds = new Set(products.map((product) => product.id));
+const productIds = new Set();
 
 function readIds() {
   try {
@@ -20,7 +19,7 @@ export const useCompare = () => useContext(CompareContext);
 export function CompareProvider({ children }) {
   const [ids, setIds] = useState(readIds);
   const [notice, setNotice] = useState("");
-  const selectedProducts = useMemo(() => ids.map((id) => products.find((product) => product.id === id)).filter(Boolean), [ids]);
+  const [selectedProducts, setSelectedProducts] = useState([]);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(ids)); } catch { /* Keep the comparison usable for this visit. */ }
@@ -41,6 +40,7 @@ export function CompareProvider({ children }) {
   }, []);
 
   const add = useCallback((product) => {
+    if (product?.id) productIds.add(product.id);
     const update = addCompareId(ids, product?.id, productIds);
     if (update.result === "invalid") return false;
     if (update.result === "duplicate") {
@@ -52,17 +52,20 @@ export function CompareProvider({ children }) {
       return false;
     }
     setIds(update.ids);
+    setSelectedProducts((current) => current.some((item) => item.id === product.id) ? current : [...current, product]);
     setNotice(`${product.name} added to comparison.`);
     return true;
   }, [ids]);
 
   const remove = useCallback((id) => {
     setIds((current) => removeCompareId(current, id));
+    setSelectedProducts((current) => current.filter((product) => product.id !== id));
     setNotice("Piece removed from comparison.");
   }, []);
 
   const clear = useCallback(() => {
     setIds(clearCompareIds());
+    setSelectedProducts([]);
     setNotice("Comparison cleared.");
   }, []);
 

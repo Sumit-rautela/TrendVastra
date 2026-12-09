@@ -1,4 +1,10 @@
-const API_BASE_URL = (import.meta.env?.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+// When no deployment-specific URL is supplied, keep API requests on the same
+// host as the frontend. This works for localhost development and for a LAN
+// preview, instead of making a remote browser try to reach its own localhost.
+const defaultApiOrigin = typeof window === "undefined"
+  ? "http://localhost:5000"
+  : `${window.location.protocol}//${window.location.hostname}:5000`;
+const API_BASE_URL = (import.meta.env?.VITE_API_URL || defaultApiOrigin).replace(/\/+$/, "");
 const DEFAULT_TIMEOUT_MS = 20_000;
 
 export class ApiError extends Error {

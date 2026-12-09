@@ -177,9 +177,12 @@ CREATE TABLE chat_history (
     user_id INT UNSIGNED NULL,
     message TEXT NOT NULL,
     reply TEXT NOT NULL,
+    conversation_id CHAR(36) NULL,
+    product_ids JSON NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    INDEX idx_chat_user_conversation (user_id, conversation_id, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Customer view the Products

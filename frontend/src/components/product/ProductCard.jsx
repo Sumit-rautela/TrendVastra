@@ -4,6 +4,8 @@ import { useCart } from "../../context/CartContext";
 import { useWishlist } from "../../context/WishlistContext";
 import { useCompare } from "../../context/CompareContext";
 
+const imageFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='800'%3E%3Crect width='100%25' height='100%25' fill='%23eee8df'/%3E%3Ctext x='50%25' y='48%25' text-anchor='middle' fill='%2372675c' font-family='sans-serif' font-size='23'%3EImage pending%3C/text%3E%3Ctext x='50%25' y='53%25' text-anchor='middle' fill='%2372675c' font-family='sans-serif' font-size='14'%3ESource review in progress%3C/text%3E%3C/svg%3E";
+
 export default function ProductCard({ product }) {
   const { add } = useCart();
   const { toggleWishlist, isWishlisted } = useWishlist();
@@ -66,7 +68,7 @@ export default function ProductCard({ product }) {
     <article className="product-card">
       <div className="product-image">
         <Link to={`/products/${product.id}`}>
-          <img src={product.image} alt={product.name || "Product"} />
+          <img src={product.image || imageFallback} onError={(event) => { event.currentTarget.src = imageFallback; }} alt={product.name || "Product"} />
         </Link>
         {product.style && <span className="product-style-badge">{product.style}</span>}
         <button

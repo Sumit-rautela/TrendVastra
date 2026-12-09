@@ -4,8 +4,9 @@ The ML service is an independent FastAPI application with health endpoints and
 an implemented DeepFashion classification pipeline, including dataset
 preparation and analysis, a multi-task model, training/evaluation scripts, and
 a classification inference API. Full training is opt-in; inference requires a
-valid trained checkpoint. Recommendation, visual search, and styling-assistant
-modules are not implemented.
+valid trained checkpoint. Visual search uses CLIP and a FAISS catalogue index.
+The stylist uses an optional local language model. A separate recommendation
+ranking model is not implemented.
 
 ## Architecture
 
@@ -53,8 +54,140 @@ environment or Git metadata when creating a ZIP.
 With the virtual environment activated and the current directory set to `ml`:
 
 ```powershell
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
+
+## Visual fashion search
+
+The browser sends an image to Express `POST /api/ml/visual-search` (multipart
+field `image`). Express forwards it to the internal FastAPI
+`POST /api/v1/visual-search/search` (field `file`) and resolves the returned
+ranked product IDs in MySQL. The public Express route is limited to 30 requests
+per IP per minute per process. For production use a shared, trusted-proxy-aware
+rate limiter and keep FastAPI private; the local ML server should bind to
+`127.0.0.1`. The search accepts JPEG, PNG and WebP up to 5 MB.
+
+For normal local use, start MySQL and use three PowerShell terminals from the
+repository root:
+
+```powershell
+# Terminal 1: Express
+Set-Location .\backend
+node .\src\index.js
+
+# Terminal 2: FastAPI
+Set-Location .\ml
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# Terminal 3: frontend
+Set-Location .\frontend
+npm run dev
+```
+
+Open `http://localhost:5173/visual-search`. Unless `ML_SERVICE_URL` is set in
+the backend environment, Express uses `http://localhost:8000`. A browser
+connection error can indicate that Express is not running; an Express 503 can
+indicate that FastAPI or its model/index is unavailable.
+
+## AI stylist
+
+The authenticated browser sends `{message, conversationId}` to Express
+`POST /api/ml/stylist`; `conversationId` is null for a new conversation.
+Express returns `{conversationId, reply, products}` and restores recent turns
+at `GET /api/ml/stylist/:conversationId`. Express reads available catalogue
+records from MySQL, applies simple SQL price, gender, style and category
+filters, and sends a bounded context to private FastAPI
+`POST /api/v1/stylist/reply`. It checks returned IDs against that context,
+re-reads current products and images, and saves successful turns. Python does
+not connect to MySQL. Retrieval is SQL filtering, not semantic search.
+
+Start MySQL, install the ML requirements, and apply the additive, idempotent
+conversation migration before starting Express:
+
+```powershell
+Set-Location .\backend
+npm run migrate:stylist
+node .\src\index.js
+```
+
+In another terminal from the repository root, opt in to local inference:
+
+```powershell
+Set-Location .\ml
+$env:STYLIST_PROVIDER = "local"
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Start the frontend as described above and sign in to use `/ai-stylist`.
+The default model is
+[Qwen2.5-1.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct)
+at revision `989aa7980e4cf806f80c7fef2b1adb7bc71aa306`. Its weights are
+downloaded to the local Hugging Face cache on first use; no conversation or
+catalogue is sent to a hosted LLM. Network access, disk space and sufficient
+memory are required for the initial download/load. Configure `STYLIST_MODEL`
+and `STYLIST_MODEL_REVISION` together to select a compatible local
+Transformers instruct model. With no `STYLIST_PROVIDER`, requests return 503.
+
+Only IDs selected from the supplied context are accepted; unavailable, changed
+or over-budget products cause an error rather than an unverified card. The
+small model may still produce inaccurate general advice or invalid responses,
+which are rejected where detectable. Its free-form text is not a guarantee of
+factual correctness. Conversations are limited to eight prior turns; the
+rate limiter and concurrent-request guard are per Express process. Use shared
+rate limiting and appropriate network isolation before production deployment.
+The current catalogue does not provide per-product size options. Stylist cards
+therefore link to product details but do not offer quick-add sizes until real
+size data is available.
+
+The model is OpenCLIP ViT-B-32, pretrained `laion2b_s34b_b79k`, with 512
+dimensions. Its [model card and weights](https://huggingface.co/laion/CLIP-ViT-B-32-laion2B-s34B-b79K)
+identify the license as MIT, but caution that deployed use is out of scope and
+recommend task-specific testing. The checkpoint is pinned to revision
+`1a25a446712ba5ee05982a381eed697ef9b435cf`. The model weights download from Hugging Face
+into the user's cache on first use and must not be committed. CUDA is selected
+when available; otherwise inference uses CPU. FAISS uses normalized vectors
+with `IndexFlatIP` cosine similarity.
+
+Install the requirements as described above, start MySQL and Express, then
+rebuild after catalogue/image changes:
+
+```powershell
+Set-Location ..\backend
+npm run export:visual-search
+Set-Location ..\ml
+.\.venv\Scripts\python.exe -m scripts.build_visual_search_index
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+The export reads current MySQL product IDs and selects one primary image (or
+the first image) per product. Python does not connect to MySQL. Only local
+`/catalogue/` or `/uploads/` images served by the configured Express origin
+and HTTPS images on `res.cloudinary.com` are accepted. Missing, inaccessible,
+unsupported or invalid images are logged and skipped. No valid images means
+the old index is retained. Catalogue images have a separate 20 MB limit.
+The rebuild is an explicit local administrative
+command, not a public HTTP endpoint. `--batch-size` (1–32) and `--backend-url`
+can be supplied to the build command. Set `VISUAL_SEARCH_INDEX_DIR` if using
+a non-default service directory and pass the same location with `--index-dir`
+when rebuilding. The default generated manifest, index files and metadata live
+under `ml/artifacts/visual-search/`, which is ignored by Git. A new complete
+index is published atomically; the service loads it on the next search.
+
+Check `GET /api/v1/visual-search/ready` on the private ML service for index
+availability and whether the model has loaded. The model is loaded once on
+the first search. An unavailable or corrupt index yields 503: rebuild it and
+inspect the command logs. A missing model download requires network access to
+the documented model source. The first request can take longer while the
+weights load; ensure available GPU memory or use CPU where CUDA is unavailable.
+For a direct local API check, use a real image path:
+
+```powershell
+curl.exe -F "image=@C:\path\to\image.jpg" http://127.0.0.1:5000/api/ml/visual-search
+```
+
+The demonstration catalogue may include DeepFashion images, which are limited
+to non-commercial research/educational use. This example does not grant
+commercial deployment or redistribution rights.
 
 ## Health endpoints
 

@@ -1,0 +1,66 @@
+{
+  "purpose": "Applied academic-demo footwear sources with recorded provenance.",
+  "intended_use": "Academic demonstration website and internal visual-search research, subject to preserving the listed licence obligations and final legal review.",
+  "candidates": [
+    {
+      "product_id": 36,
+      "product_name": "Minimal Court Sneakers",
+      "source": "Wikimedia Commons — Sport shoes.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/File:Sport_shoes.jpg",
+      "licence": "CC0 1.0 Universal",
+      "permission_status": "Verified for copying, adaptation, display, and internal indexing; retain source provenance.",
+      "local_image_url": "/catalogue/footwear/36-sport-shoes.jpg",
+      "local_storage": "backend/public/catalogue/footwear/36-sport-shoes.jpg",
+      "download_status": "downloaded and file-verified",
+      "accessed_on": "2026-12-09"
+    },
+    {
+      "product_id": 37,
+      "product_name": "Leather Chelsea Boots",
+      "source": "Wikimedia Commons — 78 chelsea boots.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/File:78_chelsea_boots.jpg",
+      "licence": "CC BY 4.0",
+      "permission_status": "Verified conditional permission; display and internal indexing require visible/recorded attribution and licence link.",
+      "local_image_url": "/catalogue/footwear/37-chelsea-boots.jpg",
+      "local_storage": "backend/public/catalogue/footwear/37-chelsea-boots.jpg",
+      "download_status": "downloaded and file-verified",
+      "accessed_on": "2026-12-09"
+    },
+    {
+      "product_id": 38,
+      "product_name": "Suede Loafers",
+      "source": "Wikimedia Commons — Loafers being worn.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/File:Loafers_being_worn.jpg",
+      "licence": "CC0 1.0 Universal",
+      "permission_status": "Verified for copying, adaptation, display, and internal indexing; retain source provenance.",
+      "local_image_url": "/catalogue/footwear/38-loafers.jpg",
+      "local_storage": "backend/public/catalogue/footwear/38-loafers.jpg",
+      "download_status": "downloaded and file-verified",
+      "accessed_on": "2026-12-09"
+    },
+    {
+      "product_id": 39,
+      "product_name": "Canvas Low Sneakers",
+      "source": "Wikimedia Commons — Converse Jack Purcell sneakers on white canvas.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/File:Converse_Jack_Purcell_sneakers_on_white_canvas.jpg",
+      "licence": "CC BY-SA 4.0",
+      "permission_status": "Verified conditional permission; attribution, licence link, and ShareAlike analysis are required before use.",
+      "local_image_url": "/catalogue/footwear/39-canvas-sneakers.jpg",
+      "local_storage": "backend/public/catalogue/footwear/39-canvas-sneakers.jpg",
+      "download_status": "downloaded and file-verified",
+      "accessed_on": "2026-12-09"
+    },
+    {
+      "product_id": 40,
+      "product_name": "Everyday Slide Sandals",
+      "source": "Wikimedia Commons — Man in sandals.jpg",
+      "original_url": "https://commons.wikimedia.org/wiki/File:Man_in_sandals.jpg",
+      "licence": "CC0 1.0 Universal",
+      "permission_status": "Verified for copying, adaptation, display, and internal indexing; retain source provenance.",
+      "local_image_url": "/catalogue/footwear/40-sandals.jpg",
+      "local_storage": "backend/public/catalogue/footwear/40-sandals.jpg",
+      "download_status": "downloaded and file-verified",
+      "accessed_on": "2026-12-09"
+    }
+  ]
+}

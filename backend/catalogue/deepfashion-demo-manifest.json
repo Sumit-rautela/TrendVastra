@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "dataset": "DeepFashion Category and Attribute Prediction Benchmark",
+  "licence_notice": "Internal, non-commercial research use only. Dataset images and derived catalogue mapping must not be redistributed.",
+  "category_mapping": {
+    "T-shirts": [
+      "Tee"
+    ],
+    "Shirts": [
+      "Button-Down",
+      "Blouse"
+    ],
+    "Tops": [
+      "Top"
+    ],
+    "Dresses": [
+      "Dress"
+    ],
+    "Jeans": [
+      "Jeans"
+    ],
+    "Trousers": [
+      "Chinos"
+    ],
+    "Jackets": [
+      "Jacket"
+    ]
+  },
+  "unsupported_categories": [
+    "Footwear"
+  ],
+  "selections": [
+    {
+      "product_id": 1,
+      "product_name": "Everyday Crew Tee",
+      "trendvastra_category": "T-shirts",
+      "deepfashion_image_id": "train:img/Colorblock-Striped_Muscle_Tee/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Colorblock-Striped_Muscle_Tee/img_00000002.jpg",
+      "deepfashion_category": "Tee",
+      "source_split": "train",
+      "selection_reason": "Visually reviewed training-split male-model Tee image for the Men edit; DeepFashion annotations do not include gender.",
+      "image_url": "/catalogue/deepfashion/1"
+    },
+    {
+      "product_id": 2,
+      "product_name": "Soft Rib T-Shirt",
+      "trendvastra_category": "T-shirts",
+      "deepfashion_image_id": "train:img/Sheer-Paneled_Jersey_Tee/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Sheer-Paneled_Jersey_Tee/img_00000001.jpg",
+      "deepfashion_category": "Tee",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/2"
+    },
+    {
+      "product_id": 3,
+      "product_name": "Boxy Cotton Tee",
+      "trendvastra_category": "T-shirts",
+      "deepfashion_image_id": "train:img/Shop_At_Forever_21_Tee/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Shop_At_Forever_21_Tee/img_00000001.jpg",
+      "deepfashion_category": "Tee",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/3"
+    },
+    {
+      "product_id": 4,
+      "product_name": "Essential Pocket Tee",
+      "trendvastra_category": "T-shirts",
+      "deepfashion_image_id": "train:img/Side-Knot_Muscle_Tee/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Side-Knot_Muscle_Tee/img_00000001.jpg",
+      "deepfashion_category": "Tee",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/4"
+    },
+    {
+      "product_id": 5,
+      "product_name": "Relaxed Graphic Tee",
+      "trendvastra_category": "T-shirts",
+      "deepfashion_image_id": "train:img/Side-Slit_Longline_Tee/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Side-Slit_Longline_Tee/img_00000001.jpg",
+      "deepfashion_category": "Tee",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/5"
+    },
+    {
+      "product_id": 6,
+      "product_name": "Oxford Day Shirt",
+      "trendvastra_category": "Shirts",
+      "deepfashion_image_id": "train:img/Sheer_Pleated-Front_Blouse/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Sheer_Pleated-Front_Blouse/img_00000001.jpg",
+      "deepfashion_category": "Blouse",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/6"
+    },
+    {
+      "product_id": 7,
+      "product_name": "Linen Camp Shirt",
+      "trendvastra_category": "Shirts",
+      "deepfashion_image_id": "train:img/Sheer_Woven_Blouse/img_00000003.jpg",
+      "deepfashion_relative_path": "img/Sheer_Woven_Blouse/img_00000003.jpg",
+      "deepfashion_category": "Blouse",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/7"
+    },
+    {
+      "product_id": 8,
+      "product_name": "Tailored Poplin Shirt",
+      "trendvastra_category": "Shirts",
+      "deepfashion_image_id": "train:img/Shirred_Floral-Embroidered_Blouse/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Shirred_Floral-Embroidered_Blouse/img_00000001.jpg",
+      "deepfashion_category": "Blouse",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/8"
+    },
+    {
+      "product_id": 9,
+      "product_name": "Brushed Twill Overshirt",
+      "trendvastra_category": "Shirts",
+      "deepfashion_image_id": "train:img/Shirred_Lace-Paneled_Blouse/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Shirred_Lace-Paneled_Blouse/img_00000001.jpg",
+      "deepfashion_category": "Blouse",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/9"
+    },
+    {
+      "product_id": 10,
+      "product_name": "Easy Stripe Shirt",
+      "trendvastra_category": "Shirts",
+      "deepfashion_image_id": "train:img/Side-Slit_Collared_Blouse/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Side-Slit_Collared_Blouse/img_00000001.jpg",
+      "deepfashion_category": "Blouse",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/10"
+    },
+    {
+      "product_id": 11,
+      "product_name": "Contour Rib Top",
+      "trendvastra_category": "Tops",
+      "deepfashion_image_id": "train:img/Boxy_Open_Mesh_Top/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Boxy_Open_Mesh_Top/img_00000001.jpg",
+      "deepfashion_category": "Top",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/11"
+    },
+    {
+      "product_id": 12,
+      "product_name": "Draped Jersey Top",
+      "trendvastra_category": "Tops",
+      "deepfashion_image_id": "train:img/Boxy_Open-Knit_Top/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Boxy_Open-Knit_Top/img_00000001.jpg",
+      "deepfashion_category": "Top",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/12"
+    },
+    {
+      "product_id": 13,
+      "product_name": "Square-Neck Knit Top",
+      "trendvastra_category": "Tops",
+      "deepfashion_image_id": "train:img/Boxy_Palm_Print_Top/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Boxy_Palm_Print_Top/img_00000002.jpg",
+      "deepfashion_category": "Top",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/13"
+    },
+    {
+      "product_id": 14,
+      "product_name": "Studio Halter Top",
+      "trendvastra_category": "Tops",
+      "deepfashion_image_id": "train:img/Boxy_Pintucked_Top/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Boxy_Pintucked_Top/img_00000002.jpg",
+      "deepfashion_category": "Top",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/14"
+    },
+    {
+      "product_id": 15,
+      "product_name": "Soft Layering Top",
+      "trendvastra_category": "Tops",
+      "deepfashion_image_id": "train:img/Boxy_Plaid_Flannel_Top/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Boxy_Plaid_Flannel_Top/img_00000002.jpg",
+      "deepfashion_category": "Top",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/15"
+    },
+    {
+      "product_id": 16,
+      "product_name": "Bias Midi Dress",
+      "trendvastra_category": "Dresses",
+      "deepfashion_image_id": "train:img/Open-Knit_High-Slit_Maxi_Dress/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Open-Knit_High-Slit_Maxi_Dress/img_00000001.jpg",
+      "deepfashion_category": "Dress",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/16"
+    },
+    {
+      "product_id": 17,
+      "product_name": "Cotton Shirt Dress",
+      "trendvastra_category": "Dresses",
+      "deepfashion_image_id": "train:img/Open-Mesh_Midi_Dress/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Open-Mesh_Midi_Dress/img_00000002.jpg",
+      "deepfashion_category": "Dress",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/17"
+    },
+    {
+      "product_id": 18,
+      "product_name": "Evening Column Dress",
+      "trendvastra_category": "Dresses",
+      "deepfashion_image_id": "train:img/Open-Shoulder_Eyelash_Lace_Dress/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Open-Shoulder_Eyelash_Lace_Dress/img_00000001.jpg",
+      "deepfashion_category": "Dress",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/18"
+    },
+    {
+      "product_id": 19,
+      "product_name": "Linen Wrap Dress",
+      "trendvastra_category": "Dresses",
+      "deepfashion_image_id": "train:img/Organza-Paneled_Dress/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Organza-Paneled_Dress/img_00000001.jpg",
+      "deepfashion_category": "Dress",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/19"
+    },
+    {
+      "product_id": 20,
+      "product_name": "Ribbed Day Dress",
+      "trendvastra_category": "Dresses",
+      "deepfashion_image_id": "train:img/Organza-Paneled_Midi_T-Shirt_Dress/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Organza-Paneled_Midi_T-Shirt_Dress/img_00000001.jpg",
+      "deepfashion_category": "Dress",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/20"
+    },
+    {
+      "product_id": 21,
+      "product_name": "Classic Straight Jeans",
+      "trendvastra_category": "Jeans",
+      "deepfashion_image_id": "train:img/Mineral_Wash_Skinny_Jeans/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Mineral_Wash_Skinny_Jeans/img_00000002.jpg",
+      "deepfashion_category": "Jeans",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/21"
+    },
+    {
+      "product_id": 22,
+      "product_name": "Relaxed Wide Jeans",
+      "trendvastra_category": "Jeans",
+      "deepfashion_image_id": "train:img/Mineral_Wash_High-Rise_Skinny_Jeans/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Mineral_Wash_High-Rise_Skinny_Jeans/img_00000001.jpg",
+      "deepfashion_category": "Jeans",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/22"
+    },
+    {
+      "product_id": 23,
+      "product_name": "High-Rise Mom Jeans",
+      "trendvastra_category": "Jeans",
+      "deepfashion_image_id": "train:img/Mineral_Wash_Jeans/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Mineral_Wash_Jeans/img_00000001.jpg",
+      "deepfashion_category": "Jeans",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/23"
+    },
+    {
+      "product_id": 24,
+      "product_name": "Tapered Selvedge Jeans",
+      "trendvastra_category": "Jeans",
+      "deepfashion_image_id": "train:img/Mid-Rise_Skinny_Jeans/img_00000003.jpg",
+      "deepfashion_relative_path": "img/Mid-Rise_Skinny_Jeans/img_00000003.jpg",
+      "deepfashion_category": "Jeans",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/24"
+    },
+    {
+      "product_id": 25,
+      "product_name": "Washed Barrel Jeans",
+      "trendvastra_category": "Jeans",
+      "deepfashion_image_id": "train:img/Mineral_Wash_Boyfriend_Jeans/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Mineral_Wash_Boyfriend_Jeans/img_00000001.jpg",
+      "deepfashion_category": "Jeans",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/25"
+    },
+    {
+      "product_id": 26,
+      "product_name": "Pleated Wide Trousers",
+      "trendvastra_category": "Trousers",
+      "deepfashion_image_id": "train:img/Button-Tab_Ankle_Chinos/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Button-Tab_Ankle_Chinos/img_00000001.jpg",
+      "deepfashion_category": "Chinos",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/26"
+    },
+    {
+      "product_id": 27,
+      "product_name": "Everyday Chino Trousers",
+      "trendvastra_category": "Trousers",
+      "deepfashion_image_id": "train:img/Contrast-Cuff_Chinos/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Contrast-Cuff_Chinos/img_00000001.jpg",
+      "deepfashion_category": "Chinos",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/27"
+    },
+    {
+      "product_id": 28,
+      "product_name": "Tailored Wool Trousers",
+      "trendvastra_category": "Trousers",
+      "deepfashion_image_id": "train:img/Tri-Stripe_Slim-Leg_Chinos/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Tri-Stripe_Slim-Leg_Chinos/img_00000002.jpg",
+      "deepfashion_category": "Chinos",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/28"
+    },
+    {
+      "product_id": 29,
+      "product_name": "Utility Cargo Trousers",
+      "trendvastra_category": "Trousers",
+      "deepfashion_image_id": "train:img/Pleated_Drawstring_Chinos/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Pleated_Drawstring_Chinos/img_00000001.jpg",
+      "deepfashion_category": "Chinos",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/29"
+    },
+    {
+      "product_id": 30,
+      "product_name": "Fluid Drawstring Trousers",
+      "trendvastra_category": "Trousers",
+      "deepfashion_image_id": "train:img/Paneled_Drawstring_Chinos/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Paneled_Drawstring_Chinos/img_00000001.jpg",
+      "deepfashion_category": "Chinos",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/30"
+    },
+    {
+      "product_id": 31,
+      "product_name": "Cropped Utility Jacket",
+      "trendvastra_category": "Jackets",
+      "deepfashion_image_id": "train:img/Slouchy_Twill_Utility_Jacket/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Slouchy_Twill_Utility_Jacket/img_00000001.jpg",
+      "deepfashion_category": "Jacket",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/31"
+    },
+    {
+      "product_id": 32,
+      "product_name": "Lightweight Bomber Jacket",
+      "trendvastra_category": "Jackets",
+      "deepfashion_image_id": "train:img/Snap_Collar_Moto_Jacket/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Snap_Collar_Moto_Jacket/img_00000001.jpg",
+      "deepfashion_category": "Jacket",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/32"
+    },
+    {
+      "product_id": 33,
+      "product_name": "Textured Blazer",
+      "trendvastra_category": "Jackets",
+      "deepfashion_image_id": "train:img/Boxy_Utility_Jacket/img_00000001.jpg",
+      "deepfashion_relative_path": "img/Boxy_Utility_Jacket/img_00000001.jpg",
+      "deepfashion_category": "Jacket",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/33"
+    },
+    {
+      "product_id": 34,
+      "product_name": "Quilted Liner Jacket",
+      "trendvastra_category": "Jackets",
+      "deepfashion_image_id": "train:img/Boxy_Woven_Moto_Jacket/img_00000003.jpg",
+      "deepfashion_relative_path": "img/Boxy_Woven_Moto_Jacket/img_00000003.jpg",
+      "deepfashion_category": "Jacket",
+      "source_split": "train",
+      "selection_reason": "Official training-split label matches the documented category mapping; unique garment directory selected.",
+      "image_url": "/catalogue/deepfashion/34"
+    },
+    {
+      "product_id": 35,
+      "product_name": "Canvas Work Jacket",
+      "trendvastra_category": "Jackets",
+      "deepfashion_image_id": "train:img/Crisp_Woven_Suit_Jacket/img_00000002.jpg",
+      "deepfashion_relative_path": "img/Crisp_Woven_Suit_Jacket/img_00000002.jpg",
+      "deepfashion_category": "Jacket",
+      "source_split": "train",
+      "selection_reason": "Visually reviewed training-split male-model Jacket image for the Men showcase; DeepFashion annotations do not include gender.",
+      "image_url": "/catalogue/deepfashion/35"
+    }
+  ],
+  "unsupported_products": [
+    {
+      "product_id": 36,
+      "product_name": "Minimal Court Sneakers",
+      "trendvastra_category": "Footwear",
+      "reason": "DeepFashion Category and Attribute Prediction Benchmark contains no footwear category; no unrelated image is assigned."
+    },
+    {
+      "product_id": 37,
+      "product_name": "Leather Chelsea Boots",
+      "trendvastra_category": "Footwear",
+      "reason": "DeepFashion Category and Attribute Prediction Benchmark contains no footwear category; no unrelated image is assigned."
+    },
+    {
+      "product_id": 38,
+      "product_name": "Suede Loafers",
+      "trendvastra_category": "Footwear",
+      "reason": "DeepFashion Category and Attribute Prediction Benchmark contains no footwear category; no unrelated image is assigned."
+    },
+    {
+      "product_id": 39,
+      "product_name": "Canvas Low Sneakers",
+      "trendvastra_category": "Footwear",
+      "reason": "DeepFashion Category and Attribute Prediction Benchmark contains no footwear category; no unrelated image is assigned."
+    },
+    {
+      "product_id": 40,
+      "product_name": "Everyday Sport Sandals",
+      "trendvastra_category": "Footwear",
+      "reason": "DeepFashion Category and Attribute Prediction Benchmark contains no footwear category; no unrelated image is assigned."
+    }
+  ]
+}

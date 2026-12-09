@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { catalogueProductSource, products } from "../data/products";
 import { useCart } from "../context/CartContext";
 import { useCompare } from "../context/CompareContext";
 
 const unavailable = "Not specified";
+const imageFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='800'%3E%3Crect width='100%25' height='100%25' fill='%23eee8df'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%2372675c' font-family='sans-serif' font-size='20'%3EImage pending%3C/text%3E%3C/svg%3E";
 
 function productValue(product, keys, format = (value) => String(value)) {
   const value = keys.map((key) => product?.[key]).find((item) => item !== undefined && item !== null && item !== "");
@@ -30,7 +30,6 @@ export default function ComparePage() {
   const { add: addToCart } = useCart();
   const [variants, setVariants] = useState({});
   const [cartNotice, setCartNotice] = useState("");
-  const availableForCompare = useMemo(() => products.filter((product) => !selectedProducts.some((selected) => selected.id === product.id)), [selectedProducts]);
 
   const rows = [
     { label: "Brand", get: (product) => productValue(product, ["brand", "vendor"]) },
@@ -40,7 +39,7 @@ export default function ComparePage() {
     { label: "Style", get: (product) => productValue(product, ["style"]) },
     { label: "Color", get: (product) => productValue(product, ["color"]) },
     { label: "Material", get: (product) => productValue(product, ["material", "fabric"]) },
-    { label: "Available sizes", get: (product) => productValue(catalogueProductSource.find((source) => source.id === product.id), ["sizes", "availableSizes"], listValue) },
+    { label: "Available sizes", get: (product) => productValue(product, ["sizes", "availableSizes"], listValue) },
     { label: "Rating", get: (product) => productValue(product, ["rating"], (value) => `★ ${value}`) },
     { label: "Description", get: (product) => productValue(product, ["description", "details"]) },
   ];
@@ -71,7 +70,7 @@ export default function ComparePage() {
       <table className="compare-table">
         <thead><tr><th className="compare-label-column" scope="col">Product</th>{selectedProducts.map((product) => <th className="compare-product-column" scope="col" key={product.id}>
           <div className="compare-product-summary">
-            <div className="compare-product-image"><img src={product.image} alt={product.name} /></div>
+            <div className="compare-product-image"><img src={product.image || imageFallback} onError={(event) => { event.currentTarget.src = imageFallback; }} alt={product.name} /></div>
             <button className="compare-remove-button" type="button" onClick={() => remove(product.id)} aria-label={`Remove ${product.name} from comparison`}>Remove <span aria-hidden="true">×</span></button>
             <h2>{product.name}</h2>
             <p>{priceValue(product.price)}</p>
@@ -94,6 +93,6 @@ export default function ComparePage() {
       </table>
     </div>
     {cartNotice && <p className="compare-cart-notice" role="status" aria-live="polite">{cartNotice}</p>}
-    {availableForCompare.length > 0 && <div className="compare-more-row"><span>Want to include another piece?</span><Link to="/products">Continue browsing the edit →</Link></div>}
+    <div className="compare-more-row"><span>Want to include another piece?</span><Link to="/products">Continue browsing the edit →</Link></div>
   </section>;
 }

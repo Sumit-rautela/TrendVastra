@@ -7,7 +7,7 @@ import {
     } from "react-router-dom";
     import ProductCard from "../components/product/ProductCard";
     import ProductRail from "../components/product/ProductRail";
-    import { products } from "../data/products";
+    import { productApi, normalizeProduct } from "../services/productApi";
 import { cartItemKey, useCart } from "../context/CartContext";
     import { useWishlist } from "../context/WishlistContext";
     import { useAuth } from "../context/AuthContext";
@@ -17,25 +17,39 @@ import { EmptyState, ErrorState, LoadingState, SuccessState } from "../component
 import { ClassificationReview, normalizeClassificationResponse } from "../components/admin/ClassificationReview";
 import OrderCard from "../components/orders/OrderCard";
     const chips = ["All", "Women", "Men", "Unisex"];
+    const fallbackImage = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='800'%3E%3Crect width='100%25' height='100%25' fill='%23eee8df'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' fill='%2372675c' font-family='sans-serif' font-size='24'%3ETrendVastra%3C/text%3E%3C/svg%3E";
+    function useCatalogue(query = {}) {
+      const [state, setState] = useState({ products: [], loading: true, error: "" });
+      const signature = JSON.stringify(query);
+      useEffect(() => { let active = true; setState((current) => ({ ...current, loading: true, error: "" })); productApi.list(query).then((data) => active && setState({ products: data.products, loading: false, error: "" })).catch((error) => active && setState({ products: [], loading: false, error: error.message || "Unable to load the catalogue." })); return () => { active = false; }; }, [signature]);
+      return state;
+    }
     export function Home() {
+    const { products, loading, error } = useCatalogue({ limit: 48 });
     const categoryTiles = [
-        { name: "Women", label: "The women's edit", note: "Soft structure · considered layers" },
-        { name: "Men", label: "The men's edit", note: "Everyday pieces · modern form" },
-        { name: "Unisex", label: "Made to move", note: "Easy silhouettes · shared style" },
-    ].map((tile) => ({ ...tile, image: products.find((product) => product.category === tile.name)?.image }));
-    const trending = [...products].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 4);
-    const newToEdit = products.slice(-4).reverse();
-    const lookAnchor = products.find((product) => product.id === "linen-set") || products[0];
-    const lookItems = products.filter((product) => product.id !== lookAnchor.id && product.style === lookAnchor.style).slice(0, 3);
+        // Curated after visual review: 34 is a women's example, 35 a male-model
+        // jacket, and 38 is neutral footwear. Stable product IDs avoid list-order
+        // changes putting a women's image on the men's collection panel.
+        { name: "Women", label: "The women's edit", note: "Soft structure · considered layers", productId: "34" },
+        { name: "Men", label: "The men's edit", note: "Everyday pieces · modern form", productId: "35" },
+        { name: "Unisex", label: "Made to move", note: "Easy silhouettes · shared style", productId: "38" },
+    ].map((tile) => ({ ...tile, image: products.find((product) => String(product.id) === tile.productId && product.image)?.image || products.find((product) => product.department === tile.name.toLowerCase() && product.image)?.image }));
+    // Home rails should showcase real catalogue photography; products without a
+    // source image remain available in the Shop and category listings.
+    const imageReadyProducts = products.filter((product) => Boolean(product.image));
+    const trending = [...imageReadyProducts].sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0)).slice(0, 4);
+    const newToEdit = imageReadyProducts.slice(-4).reverse();
+    const lookAnchor = imageReadyProducts[0];
+    const lookItems = lookAnchor ? imageReadyProducts.filter((product) => product.id !== lookAnchor.id && product.style === lookAnchor.style).slice(0, 3) : [];
     return (
         <>
         <section className="hero editorial-hero">
-            <div className="editorial-copy"><p className="eyebrow">THE TRENDVASTRA EDIT · 01 / 26</p><h1>Wear what<br /><i>moves you.</i></h1><p className="hero-text">A considered collection for the way you live, layer, and make it your own.</p><div className="hero-actions"><Link className="primary" to="/products">Explore the collection <span aria-hidden="true">↗</span></Link><Link className="text-link" to="/visual-search">Find a look visually</Link></div><span className="hero-index">01 — 04&nbsp;&nbsp; / &nbsp;&nbsp; THE PERSONAL EDIT</span></div>
-            <div className="hero-visual"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=1200&q=85" alt="Model in a sculptural contemporary outfit" /><div className="hero-image-caption"><span>01 / THE NEW SILHOUETTE</span><b>Quiet confidence,<br />every day.</b></div></div>
+            <div className="editorial-copy"><p className="eyebrow">THE WOMEN'S CAMPAIGN · 01 / 26</p><h1>Wear what<br /><i>moves you.</i></h1><p className="hero-text">A considered collection for the way you live, layer, and make it your own.</p><div className="hero-actions"><Link className="primary" to="/products">Explore the collection <span aria-hidden="true">↗</span></Link><Link className="text-link" to="/visual-search">Find a look visually</Link></div><span className="hero-index">01 — 04&nbsp;&nbsp; / &nbsp;&nbsp; THE PERSONAL EDIT</span></div>
+            <div className="hero-visual"><img src="/images/hero/trend.webp" alt="Model in sunglasses, a red T-shirt and black jacket" /><div className="hero-image-caption"><span>01 / THE NEW SILHOUETTE</span><b>Quiet confidence,<br />every day.</b></div></div>
         </section>
-        <section className="category-editorial"><div className="editorial-section-head"><div><p className="eyebrow">FIND YOUR POINT OF VIEW</p><h2>Collections with character.</h2></div><Link to="/products">Shop all categories ↗</Link></div><div className="category-tiles">{categoryTiles.map((tile, index) => <Link className={`category-tile category-tile-${index + 1}`} key={tile.name} to={`/products?category=${tile.name}`} style={{ "--tile-image": `url(${tile.image})` }}><span className="tile-number">0{index + 1} / COLLECTION</span><div><span>{tile.note}</span><h3>{tile.label}</h3><b>Explore edit ↗</b></div></Link>)}</div></section>
+        <section className="category-editorial"><div className="editorial-section-head"><div><p className="eyebrow">FIND YOUR POINT OF VIEW</p><h2>Collections with character.</h2></div><Link to="/products">Shop all categories ↗</Link></div><div className="category-tiles">{categoryTiles.map((tile, index) => <Link className={`category-tile category-tile-${index + 1}`} key={tile.name} to={`/products?department=${tile.name.toLowerCase()}`} style={{ "--tile-image": `url(${tile.image || fallbackImage})` }}><span className="tile-number">0{index + 1} / COLLECTION</span><div><span>{tile.note}</span><h3>{tile.label}</h3><b>Explore edit ↗</b></div></Link>)}</div></section>
         <section className="occasion-section"><div className="editorial-section-head"><div><p className="eyebrow">DRESSED FOR THE MOMENT</p><h2>Shop by occasion.</h2></div></div><div className="occasion-links"><Link to="/products?style=Casual"><span>01</span><b>Off-duty</b><i>Casual</i></Link><Link to="/products?style=Formal"><span>02</span><b>In good form</b><i>Formal</i></Link><Link to="/products?style=Evening"><span>03</span><b>After hours</b><i>Evening</i></Link><Link to="/products?style=Street"><span>04</span><b>On the move</b><i>Street</i></Link></div></section>
-        <ProductRail
+        {loading ? <LoadingState /> : error ? <ErrorState message={error} /> : <><ProductRail
             eyebrow="A COMMUNITY FAVOURITE EDIT"
             title="Trending now."
             products={trending}
@@ -46,9 +60,9 @@ import OrderCard from "../components/orders/OrderCard";
             title="Just in focus."
             products={newToEdit}
         />
-        <section className="complete-look"><div className="complete-look-intro"><p className="eyebrow">A LITTLE INSPIRATION</p><h2>Complete<br /><i>the look.</i></h2><p>Build around {lookAnchor.name}, then find complementary pieces from the same style edit.</p><Link className="text-link" to={`/products?style=${lookAnchor.style}`}>Shop the {lookAnchor.style} edit ↗</Link></div><div className="complete-look-products"><ProductCard product={lookAnchor} />{lookItems.slice(0, 2).map((product) => <ProductCard product={product} key={product.id} />)}</div></section>
-        <ProductRail eyebrow="CURATED FOR RIGHT NOW" title="The considered edit." products={products.slice(0, 4)} />
-        <section className="stylist-promo"><p className="eyebrow">YOUR DIGITAL STYLIST</p><h2>Not sure what works?<br /><i>Ask away.</i></h2><Link className="text-link" to="/ai-stylist">Meet your AI Stylist →</Link></section>
+        {lookAnchor && <section className="complete-look"><div className="complete-look-intro"><p className="eyebrow">A LITTLE INSPIRATION</p><h2>Complete<br /><i>the look.</i></h2><p>Build around {lookAnchor.name}, then find complementary pieces from the same style edit.</p><Link className="text-link" to={`/products?style=${lookAnchor.style}`}>Shop the {lookAnchor.style} edit ↗</Link></div><div className="complete-look-products"><ProductCard product={lookAnchor} />{lookItems.slice(0, 2).map((product) => <ProductCard product={product} key={product.id} />)}</div></section>}
+        <ProductRail eyebrow="CURATED FOR RIGHT NOW" title="The considered edit." products={imageReadyProducts.slice(0, 4)} />
+        <section className="stylist-promo"><p className="eyebrow">YOUR DIGITAL STYLIST</p><h2>Not sure what works?<br /><i>Ask away.</i></h2><Link className="text-link" to="/ai-stylist">Meet your AI Stylist →</Link></section></>}
         </>
     );
     }
@@ -58,6 +72,8 @@ import OrderCard from "../components/orders/OrderCard";
     const style = params.get("style") || "";
     const term = params.get("search") || "";
     const sort = params.get("sort") || "featured";
+    const department = params.get("department") || "";
+    const { products, loading, error } = useCatalogue({ category: category === "All" ? "" : category, department, style, search: term, sort, limit: 100 });
     const [filtersOpen, setFiltersOpen] = useState(false);
     const setFilter = (key, value) => {
         const next = new URLSearchParams(params);
@@ -65,22 +81,7 @@ import OrderCard from "../components/orders/OrderCard";
         setParams(next, { replace: true });
     };
     const styles = useMemo(() => [...new Set(products.map((product) => product.style).filter(Boolean))].sort(), []);
-    const visible = useMemo(
-        () => {
-        const matching = products.filter(
-            (p) =>
-            (category === "All" || p.category === category) &&
-            (!style || p.style === style) &&
-            (p.name + p.style + p.color + p.category)
-                .toLowerCase()
-                .includes(term.trim().toLowerCase()),
-        );
-        if (sort === "price-asc") matching.sort((a, b) => a.price - b.price);
-        if (sort === "price-desc") matching.sort((a, b) => b.price - a.price);
-        if (sort === "rating") matching.sort((a, b) => (b.rating ?? -Infinity) - (a.rating ?? -Infinity));
-        return matching;
-        }, [category, style, term, sort],
-    );
+    const visible = products;
     return (
         <section className="catalogue">
         <div className="page-head">
@@ -111,10 +112,10 @@ import OrderCard from "../components/orders/OrderCard";
             {chips.map((c) => (
             <button
                 type="button"
-                className={category === c ? "selected" : ""}
-                aria-pressed={category === c}
+                className={department === c.toLowerCase() ? "selected" : ""}
+                aria-pressed={department === c.toLowerCase()}
                 onClick={() => {
-                setFilter("category", c === "All" ? "" : c);
+                setFilter("department", c === "All" ? "" : c.toLowerCase());
                 }}
                 key={c}
             >
@@ -127,15 +128,15 @@ import OrderCard from "../components/orders/OrderCard";
             {styles.map((item) => <button type="button" className={style === item ? "selected" : ""} aria-pressed={style === item} key={item} onClick={() => setFilter("style", style === item ? "" : item)}>{item}</button>)}
         </div>
         </div>
-        {(term || category !== "All" || style) && <div className="active-filters">
+        {(term || category !== "All" || department || style) && <div className="active-filters">
             {term && <button type="button" onClick={() => setFilter("search", "")}>Search: {term} ×</button>}
-            {category !== "All" && <button type="button" onClick={() => setFilter("category", "")}>{category} ×</button>}
+            {department && <button type="button" onClick={() => setFilter("department", "")}>{department} ×</button>}
             {style && <button type="button" onClick={() => setFilter("style", "")}>{style} ×</button>}
-            <button type="button" className="clear-filters" onClick={() => { const next = new URLSearchParams(params); ["search", "category", "style"].forEach((key) => next.delete(key)); setParams(next); }}>Clear all filters</button>
+            <button type="button" className="clear-filters" onClick={() => { const next = new URLSearchParams(params); ["search", "category", "department", "style"].forEach((key) => next.delete(key)); setParams(next); }}>Clear all filters</button>
         </div>}
-        <p className="result-count">{visible.length} pieces selected for you</p>
+        <p className="result-count">{loading ? "Loading collection…" : `${visible.length} pieces selected for you`}</p>
         <div className="product-grid">
-            {visible.length ? visible.map((p) => (
+            {loading ? <LoadingState /> : error ? <ErrorState message={error} /> : visible.length ? visible.map((p) => (
             <ProductCard product={p} key={p.id} />
             )) : <div className="empty-state"><h2>No pieces found</h2><p className="muted">Try another search or clear your filters to see the full collection.</p><button className="primary" onClick={() => { const next = new URLSearchParams(params); ["search", "category", "style"].forEach((key) => next.delete(key)); setParams(next); }}>Clear all filters</button></div>}
         </div>
@@ -144,23 +145,27 @@ import OrderCard from "../components/orders/OrderCard";
     }
     export function ProductDetails() {
     const { id } = useParams();
-    const product = products.find((p) => p.id === id);
+    const [detail, setDetail] = useState({ product: null, loading: true, error: "" });
+    useEffect(() => { let active = true; productApi.one(id).then((data) => active && setDetail({ product: data.product, loading: false, error: "" })).catch((error) => active && setDetail({ product: null, loading: false, error: error.message })); return () => { active = false; }; }, [id]);
+    const product = detail.product;
     const { add } = useCart();
     const { isWishlisted, toggleWishlist } = useWishlist();
     const [size, setSize] = useState("");
-    const [color, setColor] = useState(product?.color || "");
+    const [color, setColor] = useState("");
     const [dialog, setDialog] = useState("");
-    if (!product) return <section className="simple-page"><p className="eyebrow">CATALOGUE</p><h1>Product not found.</h1><p className="muted">This piece may have moved out of the collection.</p><Link className="primary" to="/products">Browse the collection</Link></section>;
+    useEffect(() => setColor(product?.color || ""), [product?.id, product?.color]);
+    if (detail.loading) return <LoadingState />;
+    if (!product) return <section className="simple-page"><p className="eyebrow">CATALOGUE</p><h1>Product not found.</h1><p className="muted">{detail.error || "This piece may have moved out of the collection."}</p><Link className="primary" to="/products">Browse the collection</Link></section>;
     const productSizes = Array.isArray(product.sizes) ? product.sizes : [];
-    const related = products.filter((item) => item.id !== id && (item.category === product.category || item.style === product.style)).slice(0, 4);
+    const related = [];
     return (
         <div className="product-detail-page">
         <section className="detail product-detail-card">
             <div className="detail-gallery">
             <div className="detail-image">
-            <img src={product.image} alt={product.name} />
+            <img src={product.image || fallbackImage} onError={(event) => { event.currentTarget.src = fallbackImage; }} alt={product.name} />
             </div>
-            <button type="button" className="gallery-thumb selected" aria-label={`Selected image of ${product.name}`} aria-pressed="true"><img src={product.image} alt="" /></button>
+            <button type="button" className="gallery-thumb selected" aria-label={`Selected image of ${product.name}`} aria-pressed="true"><img src={product.image || fallbackImage} onError={(event) => { event.currentTarget.src = fallbackImage; }} alt="" /></button>
             </div>
             <div className="detail-info">
             <p className="eyebrow">
@@ -326,10 +331,10 @@ import OrderCard from "../components/orders/OrderCard";
     const previewUrl = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
     useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
     const acceptFile = (nextFile) => {
-        setError(""); setResults(null);
+        setError(""); setResults(null); setFile(null);
         if (!nextFile) return;
-        if (!nextFile.type.startsWith("image/")) { setError("Choose an image file to continue."); return; }
-        if (nextFile.size > 10 * 1024 * 1024) { setError("Choose an image smaller than 10 MB."); return; }
+        if (!["image/jpeg", "image/png", "image/webp"].includes(nextFile.type)) { setError("Choose a JPEG, PNG, or WebP image."); return; }
+        if (nextFile.size > 5 * 1024 * 1024) { setError("Choose an image no larger than 5 MB."); return; }
         setFile(nextFile);
     };
     const searchImage = async () => {
@@ -337,8 +342,8 @@ import OrderCard from "../components/orders/OrderCard";
         setSearching(true); setError(""); setResults(null);
         try {
             const response = await mlApi.visualSearch(file);
-            const productsFromService = Array.isArray(response) ? response : response?.products;
-            setResults(Array.isArray(productsFromService) ? productsFromService.filter((product) => product && product.id && product.name && product.image && Number.isFinite(Number(product.price))) : []);
+            if (!Array.isArray(response?.products)) throw new Error("Visual search returned an invalid response.");
+            setResults(response.products.map(normalizeProduct));
         } catch (requestError) { setError(requestError.message || "Visual search is unavailable right now."); }
         finally { setSearching(false); }
     };
@@ -360,8 +365,9 @@ import OrderCard from "../components/orders/OrderCard";
             <input
             id="image-upload"
             type="file"
-            accept="image/*"
-            onChange={(e) => acceptFile(e.target.files?.[0])}
+            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+            disabled={searching}
+            onChange={(event) => { acceptFile(event.target.files?.[0]); event.target.value = ""; }}
             />
             {file ? (
             <>
@@ -370,13 +376,13 @@ import OrderCard from "../components/orders/OrderCard";
                 src={previewUrl}
                 alt="Uploaded reference"
                 />
-                <div className="form-actions"><label className="text-link" htmlFor="image-upload">Replace image</label><button type="button" className="remove" onClick={() => { setFile(null); setResults(null); }}>Remove image</button></div>
+                <div className="form-actions"><label className="text-link" htmlFor="image-upload">Replace image</label><button type="button" className="remove" disabled={searching} onClick={() => { setFile(null); setResults(null); setError(""); }}>Remove image</button></div>
             </>
             ) : (
             <label htmlFor="image-upload" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); acceptFile(event.dataTransfer.files?.[0]); }}>
                 <span>↑</span>
                 <b>Drop an image here or browse</b>
-                <small>JPG, PNG, WEBP · up to 10 MB</small>
+                <small>JPG, PNG, WEBP · up to 5 MB</small>
             </label>
             )}
             <button
@@ -386,7 +392,7 @@ import OrderCard from "../components/orders/OrderCard";
             >
             {searching ? "Finding close matches…" : "Find similar styles"}
             </button>
-            {error && <ErrorState message={error} onRetry={searchImage} compact />}
+            {error && <ErrorState message={error} onRetry={file ? searchImage : undefined} compact />}
         </div>
         {results && (
             <div className="visual-results">
@@ -395,7 +401,7 @@ import OrderCard from "../components/orders/OrderCard";
             <p className="muted">Results returned by the connected visual-search service.</p>
             <div className="product-grid">
                 {results.map((p) => (
-                <ProductCard product={p} key={p.id} />
+                <div key={p.id}><ProductCard product={p} /><p className="muted">Similarity: {(p.similarity * 100).toFixed(1)}%</p></div>
                 ))}
             </div>
             </div>
@@ -403,26 +409,69 @@ import OrderCard from "../components/orders/OrderCard";
         </section>
     );
     }
+    const normalizeStylistProduct = (product) => ({
+        ...normalizeProduct(product),
+        sizes: Array.isArray(product.sizes) ? product.sizes : [],
+    });
+
     export function AIStylist() {
+    const { user, status } = useAuth();
     const [prompt, setPrompt] = useState("");
-    const [messages, setMessages] = useState([{ role: "assistant", text: "Hello! I’m your TrendVastra stylist. Tell me what’s on your calendar." }]);
+    const [messages, setMessages] = useState([]);
+    const [conversationId, setConversationId] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [restoring, setRestoring] = useState(false);
+    const [restoreFailed, setRestoreFailed] = useState(false);
+    const [restoreAttempt, setRestoreAttempt] = useState(0);
     const [error, setError] = useState("");
-    const [recommendations, setRecommendations] = useState([]);
+    const storageKey = user?.id ? `trendvastra:stylist:${user.id}` : null;
+    useEffect(() => {
+        let active = true;
+        setMessages([]); setConversationId(null); setError(""); setRestoring(false); setRestoreFailed(false);
+        if (!storageKey) return () => { active = false; };
+        let saved;
+        try { saved = sessionStorage.getItem(storageKey); }
+        catch (storageError) { console.warn("Stylist conversation storage unavailable", storageError.name); }
+        if (!saved) return () => { active = false; };
+        setRestoring(true);
+        mlApi.stylistHistory(saved).then((response) => {
+            if (!active) return;
+            setConversationId(response.conversationId);
+            setMessages(response.history.flatMap((turn) => [{ role: "user", text: turn.message }, { role: "assistant", text: turn.reply, products: (turn.products || []).map(normalizeStylistProduct) }]));
+        }).catch((requestError) => {
+            if (!active) return;
+            setError(requestError.message || "Unable to restore the conversation.");
+            if (requestError.status === 404 || requestError.status === 400) {
+                try { sessionStorage.removeItem(storageKey); }
+                catch (storageError) { console.warn("Stylist conversation storage unavailable", storageError.name); }
+            } else setRestoreFailed(true);
+        }).finally(() => { if (active) setRestoring(false); });
+        return () => { active = false; };
+    }, [storageKey, restoreAttempt]);
     const ask = async (e) => {
         e?.preventDefault();
         const question = prompt.trim();
-        if (!question || loading) return;
+        if (!question || loading || restoring || restoreFailed || !user) return;
         setMessages((current) => [...current, { role: "user", text: question }]);
         setPrompt(""); setError(""); setLoading(true);
         try {
-            const response = await mlApi.stylist(question);
-            const text = response?.reply || response?.message;
-            if (typeof text !== "string" || !text.trim()) throw new Error("The stylist service returned no response.");
-            setMessages((current) => [...current, { role: "assistant", text }]);
-            setRecommendations(Array.isArray(response.products) ? response.products.filter((product) => product?.id && product?.name && product?.image && Number.isFinite(Number(product?.price))) : []);
-        } catch (requestError) { setError(requestError.message || "The stylist is unavailable. Please try again."); setPrompt(question); }
+            const response = await mlApi.stylist(question, conversationId);
+            if (typeof response?.reply !== "string" || !response.reply.trim() || typeof response.conversationId !== "string" || !Array.isArray(response.products)) throw new Error("The stylist service returned an invalid response.");
+            setConversationId(response.conversationId);
+            try { sessionStorage.setItem(storageKey, response.conversationId); }
+            catch (storageError) { console.warn("Stylist conversation storage unavailable", storageError.name); }
+            setMessages((current) => [...current, { role: "assistant", text: response.reply, products: response.products.map(normalizeStylistProduct) }]);
+        } catch (requestError) {
+            setMessages((current) => current.slice(0, -1));
+            setError(requestError.message || "The stylist is unavailable. Please try again.");
+            setPrompt(question);
+        }
         finally { setLoading(false); }
+    };
+    const newConversation = () => {
+        try { if (storageKey) sessionStorage.removeItem(storageKey); }
+        catch (storageError) { console.warn("Stylist conversation storage unavailable", storageError.name); }
+        setConversationId(null); setMessages([]); setError(""); setPrompt(""); setRestoreFailed(false);
     };
     return (
         <section className="stylist-page">
@@ -450,29 +499,32 @@ import OrderCard from "../components/orders/OrderCard";
             </div>
         </div>
         <div className="chat-card">
-            {messages.map((message, index) => <div className={`chat-message ${message.role}`} key={`${message.role}-${index}`}>{message.text}</div>)}
+            {status === "checking" ? <LoadingState label="Checking your session…" compact /> : !user ? <p>Please <Link to="/login">sign in</Link> to chat with the stylist.</p> : <>
+            <button type="button" className="text-link" onClick={newConversation} disabled={loading || restoring}>New conversation</button>
+            {restoring && <LoadingState label="Restoring conversation…" compact />}
+            {messages.map((message, index) => <div className={`chat-turn ${message.role === "assistant" ? "ai" : "user"}`} key={`${message.role}-${index}`}>
+                <div className={`chat-message ${message.role === "assistant" ? "ai" : "user"}`}>{message.text}</div>
+                {message.products?.length > 0 && <div className="chat-products" aria-label="Products recommended in this reply">
+                    {message.products.map((product) => <ProductCard product={product} key={product.id} />)}
+                </div>}
+            </div>)}
             {loading && <div className="chat-message ai" role="status">The stylist is thinking…</div>}
-            {error && <ErrorState message={error} onRetry={() => ask()} compact />}
+            {error && <ErrorState message={error} onRetry={restoreFailed ? () => setRestoreAttempt((attempt) => attempt + 1) : prompt.trim() ? () => ask() : undefined} compact />}
             <form onSubmit={ask}>
             <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); ask(); } }}
+                maxLength={2000}
+                aria-label="Message to stylist"
                 placeholder="I need something for…"
             />
-            <button className="primary" disabled={loading || !prompt.trim()}>
+            <button className="primary" disabled={loading || restoring || restoreFailed || !prompt.trim()}>
                 {loading ? "Thinking…" : "Ask stylist ↗"}
             </button>
             </form>
+            </>}
         </div>
-        {recommendations.length > 0 && (
-            <div className="stylist-products">
-            <ProductRail
-                eyebrow="THE STYLIST'S PICKS"
-                title="Your outfit direction"
-                products={recommendations}
-            />
-            </div>
-        )}
         </section>
     );
     }
