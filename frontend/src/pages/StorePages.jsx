@@ -14,6 +14,7 @@ import { cartItemKey, useCart } from "../context/CartContext";
     import { orderApi } from "../services/orderApi";
 import { mlApi } from "../services/mlApi";
 import { EmptyState, ErrorState, LoadingState, SuccessState } from "../components/feedback/ApiFeedback";
+import { ClassificationReview, normalizeClassificationResponse } from "../components/admin/ClassificationReview";
 import OrderCard from "../components/orders/OrderCard";
     const chips = ["All", "Women", "Men", "Unisex"];
     export function Home() {
@@ -477,21 +478,47 @@ import OrderCard from "../components/orders/OrderCard";
     }
     export function AdminProducts() {
     const [file, setFile] = useState(null);
-    const [tags, setTags] = useState(null);
-    const [tagging, setTagging] = useState(false);
+    const [predictions, setPredictions] = useState(null);
+    const [hasClassified, setHasClassified] = useState(false);
+    const [classifying, setClassifying] = useState(false);
     const [error, setError] = useState("");
     const tagPreviewUrl = useMemo(() => file ? URL.createObjectURL(file) : "", [file]);
     useEffect(() => () => { if (tagPreviewUrl) URL.revokeObjectURL(tagPreviewUrl); }, [tagPreviewUrl]);
-    const runTagging = async () => {
+    const selectImage = (nextFile) => {
+        setError("");
+        setPredictions(null);
+        setHasClassified(false);
+        if (!nextFile) {
+            setFile(null);
+            return;
+        }
+        const extension = nextFile.name.split(".").pop()?.toLowerCase();
+        const supportedType = (
+            (nextFile.type === "image/jpeg" && ["jpg", "jpeg"].includes(extension))
+            || (nextFile.type === "image/png" && extension === "png")
+            || (nextFile.type === "image/webp" && extension === "webp")
+        );
+        if (!supportedType) {
+            setFile(null);
+            setError("Choose a JPEG, PNG, or WebP image.");
+            return;
+        }
+        if (nextFile.size > 5 * 1024 * 1024) {
+            setFile(null);
+            setError("Choose an image no larger than 5 MB.");
+            return;
+        }
+        setFile(nextFile);
+    };
+    const runClassification = async () => {
         if (!file) return;
-        setTagging(true); setError(""); setTags(null);
+        setClassifying(true); setError(""); setPredictions(null); setHasClassified(false);
         try {
-            const response = await mlApi.tags(file);
-            const proposed = response?.tags || response;
-            if (!proposed || typeof proposed !== "object" || Array.isArray(proposed)) throw new Error("The tagging service returned no proposed tags.");
-            setTags(Object.fromEntries(Object.entries(proposed).map(([key, value]) => [key, String(value)])));
-        } catch (requestError) { setError(requestError.message || "Product tagging is unavailable."); }
-        finally { setTagging(false); }
+            const response = await mlApi.classify(file);
+            setPredictions(normalizeClassificationResponse(response));
+            setHasClassified(true);
+        } catch (requestError) { setError(requestError.message || "Product classification is unavailable."); }
+        finally { setClassifying(false); }
     };
     return (
         <section className="admin-page">
@@ -502,35 +529,40 @@ import OrderCard from "../components/orders/OrderCard";
             <h2>1. Upload product image</h2>
             <input
                 type="file"
-                accept="image/*"
-                onChange={(e) => { const nextFile = e.target.files?.[0]; setError(""); if (nextFile && !nextFile.type.startsWith("image/")) { setError("Choose an image file."); return; } if (nextFile && nextFile.size > 10 * 1024 * 1024) { setError("Choose an image smaller than 10 MB."); return; } setFile(nextFile || null); }}
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                disabled={classifying}
+                onChange={(event) => selectImage(event.target.files?.[0])}
             />
             {file && <><p className="muted">{file.name} selected</p><img className="tag-preview" src={tagPreviewUrl} alt="Product preview" /></>}
             <button
                 className="primary"
-                disabled={!file || tagging}
-                onClick={runTagging}
+                disabled={!file || classifying}
+                onClick={runClassification}
             >
-                {tagging ? "Reading image…" : "Propose tags"}
+                {classifying ? "Classifying image…" : "Suggest category and attributes"}
             </button>
-            {error && <ErrorState message={error} onRetry={runTagging} compact />}
             </div>
-            <div className="checkout-card">
-            <h2>2. Review tags</h2>
-            {tags ? (
-                Object.entries(tags).map(([key, value]) => (
-                <label className="tag-field" key={key}>
-                    {key}
-                    <div className="tag-edit"><input value={value} onChange={(event) => setTags((current) => ({ ...current, [key]: event.target.value }))} /><button type="button" className="remove" onClick={() => setTags((current) => Object.fromEntries(Object.entries(current).filter(([tag]) => tag !== key)))} aria-label={`Remove ${key} tag`}>Remove</button></div>
-                </label>
-                ))
-            ) : (
-                <p className="muted">
-                Upload an image to request proposed tags from the connected service.
-                </p>
-            )}
-            <p className="muted">Tag edits are a preview only. This screen does not save products.</p>
-            </div>
+            <ClassificationReview
+                loading={classifying}
+                error={error}
+                result={predictions}
+                hasRequested={hasClassified}
+                onRetry={runClassification}
+                onCategoryChange={(label) => setPredictions((current) => current && current.category ? {
+                    ...current,
+                    category: { ...current.category, label },
+                } : current)}
+                onAttributeChange={(index, label) => setPredictions((current) => current ? ({
+                    ...current,
+                    attributes: current.attributes.map((attribute, attributeIndex) => (
+                        attributeIndex === index ? { ...attribute, label } : attribute
+                    )),
+                }) : current)}
+                onRemoveAttribute={(index) => setPredictions((current) => current ? ({
+                    ...current,
+                    attributes: current.attributes.filter((_attribute, attributeIndex) => attributeIndex !== index),
+                }) : current)}
+            />
         </div>
         </section>
     );

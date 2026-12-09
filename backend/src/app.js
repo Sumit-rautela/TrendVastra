@@ -10,6 +10,7 @@ import addressRouter from "./routes/address.router.js";
 import reviewsRouter from "./routes/reviews.router.js";
 import categoriesRouter from "./routes/categories.router.js";
 import wishlistRouter from "./routes/wishlist.router.js";
+import mlRouter from "./routes/ml.router.js";
 
 import cookieParser from "cookie-parser";
 const app = express();
@@ -36,6 +37,7 @@ app.use("/api/address", addressRouter);
 app.use("/api/categories", categoriesRouter);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/reviews", reviewsRouter);
+app.use("/api/ml", mlRouter);
 
 app.get("/", (req, res) => {
   res.send("Welcome to TrendVastra API");

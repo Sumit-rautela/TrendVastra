@@ -1,4 +1,4 @@
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
+const API_BASE_URL = (import.meta.env?.VITE_API_URL || "http://localhost:5000").replace(/\/+$/, "");
 const DEFAULT_TIMEOUT_MS = 20_000;
 
 export class ApiError extends Error {
@@ -9,11 +9,6 @@ export class ApiError extends Error {
     this.code = code;
     this.data = data;
   }
-}
-
-function readToken() {
-  try { return localStorage.getItem("tv-token"); }
-  catch { return null; }
 }
 
 async function readResponse(response) {
@@ -40,6 +35,7 @@ function responseErrorMessage(data, status) {
 export async function api(path, options = {}) {
   const {
     timeoutMs = DEFAULT_TIMEOUT_MS,
+    invalidateSessionOnUnauthorized = true,
     headers: callerHeaders,
     signal: callerSignal,
     ...requestOptions
@@ -51,9 +47,6 @@ export async function api(path, options = {}) {
   if (requestOptions.body != null && !isFormData && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
-  const token = readToken();
-  if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
-
   const controller = new AbortController();
   let timedOut = false;
   const abortFromCaller = () => controller.abort(callerSignal?.reason);
@@ -69,11 +62,11 @@ export async function api(path, options = {}) {
       ...requestOptions,
       headers,
       signal: controller.signal,
+      credentials: "include",
     });
     const data = await readResponse(response);
     if (!response.ok) {
-      if (response.status === 401 && token) {
-        try { localStorage.removeItem("tv-token"); } catch { /* Session state is also cleared in memory. */ }
+      if (response.status === 401 && invalidateSessionOnUnauthorized) {
         if (typeof window !== "undefined") window.dispatchEvent(new Event("trendvastra:session-invalid"));
       }
       throw new ApiError(responseErrorMessage(data, response.status), {

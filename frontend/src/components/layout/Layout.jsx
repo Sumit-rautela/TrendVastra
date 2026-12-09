@@ -12,7 +12,18 @@ export default function Layout() {
         { user, logout } = useAuth(),
         navigate = useNavigate(),
         [accountOpen, setAccountOpen] = useState(false),
-        [mobileOpen, setMobileOpen] = useState(false);
+        [mobileOpen, setMobileOpen] = useState(false),
+        [logoutError, setLogoutError] = useState("");
+    const handleLogout = async () => {
+        setLogoutError("");
+        try {
+            await logout();
+            setAccountOpen(false);
+            navigate("/");
+        } catch (error) {
+            setLogoutError(error.message || "Unable to log out. Please try again.");
+        }
+    };
     return (
         <>
         <header className="nav">
@@ -50,7 +61,7 @@ export default function Layout() {
                     />
                     </Link>
                 )}
-                {user && accountOpen && <div className="account-menu"><Link to="/profile" onClick={() => setAccountOpen(false)}>My profile</Link><Link to="/orders" onClick={() => setAccountOpen(false)}>Orders</Link><button type="button" onClick={() => { logout(); setAccountOpen(false); navigate("/"); }}>Log out</button></div>}
+                {user && accountOpen && <div className="account-menu"><Link to="/profile" onClick={() => setAccountOpen(false)}>My profile</Link><Link to="/orders" onClick={() => setAccountOpen(false)}>Orders</Link>{logoutError && <p role="alert">{logoutError}</p>}<button type="button" onClick={handleLogout}>Log out</button></div>}
             </div>
         </header>
         {mobileOpen && <nav className="mobile-nav" id="mobile-navigation" aria-label="Mobile navigation"><NavLink to="/products" onClick={() => setMobileOpen(false)}>Shop</NavLink><NavLink to="/visual-search" onClick={() => setMobileOpen(false)}>Visual Search</NavLink><NavLink to="/ai-stylist" onClick={() => setMobileOpen(false)}>AI Stylist</NavLink><NavLink to="/wishlist" onClick={() => setMobileOpen(false)}>Wishlist</NavLink><NavLink to="/cart" onClick={() => setMobileOpen(false)}>Bag</NavLink></nav>}

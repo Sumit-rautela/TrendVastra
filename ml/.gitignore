@@ -1,0 +1,36 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+logs/*
+!logs/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/splits/*
+!data/splits/.gitkeep
+artifacts/*
+!artifacts/.gitkeep
+app/models/*
+!app/models/.gitkeep
+*.pth
+
+# Exclude developer environments and repository metadata from Git and ZIP exports.
+.venv/
+.git/
+__pycache__/
+.pytest_cache/
+
+# Keep DeepFashion images and other raw datasets out of Git and ZIP exports.
+data/raw/**
+!data/raw/.gitkeep
+
+# Exclude generated model checkpoints and exported model weights.
+artifacts/classification/checkpoints/
+*.pt
+*.ckpt
+*.safetensors

@@ -136,14 +136,6 @@ export async function login(req, res) {
 
 //Logout User
 export async function logout(req, res) {
-  const token = req.cookies.token;
-
-  if (!token) {
-    return res.status(400).json({
-      message: "User is Already Logged Out",
-    });
-  }
-
   res.clearCookie("token", {
     httpOnly: true,
     secure: false,
